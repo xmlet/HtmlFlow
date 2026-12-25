@@ -13,8 +13,6 @@ plugins {
 
     id("com.vanniktech.maven.publish") version "0.36.0"
 
-    // Apply SonarQube plugin for code quality analysis
-    id("org.sonarqube") version "7.2.3.7755"
     // Apply Kover plugin for code coverage analysis
     id("org.jetbrains.kotlinx.kover") version "0.9.7"
 }
@@ -98,15 +96,6 @@ mavenPublishing {
     }
 }
 
-sonar {
-    properties {
-        property("sonar.projectKey", "xmlet_HtmlFlow-Datastar")
-        property("sonar.organization", "fmcarvalho-xmlet")
-        property("sonar.coverage.jacoco.xmlReportPaths", "$projectDir/build/reports/kover/report.xml")
-        property("sonar.junit.reportPaths", "$projectDir/build/test-results/test")
-    }
-}
-
 kover.reports {
     verify {
         rule {
@@ -116,8 +105,4 @@ kover.reports {
             }
         }
     }
-}
-
-tasks.named("sonar") {
-    dependsOn(tasks.named("koverXmlReport"))
 }
