@@ -48,7 +48,28 @@ jobs:
           fi
           echo "SONAR_TOKEN is present"
 
+      - name: Build HtmlFlow
+        run: mvn -B verify -Dgpg.skip=true
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: gradle
+
+      - name: Build HtmlFlow Datastar
+        working-directory: htmlflow-datastar/code
+        run: bash ./gradlew build koverXmlReport
+
+      - name: Check Kover reports
+        run: |
+          test -s htmlflow-datastar/code/build/reports/kover/report.xml
+          grep -q '<report' */target/site/kover/*.xml
+
       - name: SonarCloud Analysis
+        uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn -B verify sonar:sonar -Dgpg.skip=true -Dsonar.projectKey=fmcarvalho-xmlet:HtmlFlow -Dsonar.organization=fmcarvalho-xmlet
+        with:
+          args: -Dsonar.qualitygate.wait=true
